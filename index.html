@@ -125,6 +125,7 @@ body.cf-jost #sTemp,body.cf-jost #bigMin{font-family:Jost,sans-serif;font-weight
 #weather{display:flex;align-items:center;gap:12px;text-align:right}
 #wTomBox{padding-right:16px;margin-right:4px;border-right:1px solid rgba(160,120,60,.35);text-align:right}
 #wTomBox:empty,#wTomBox.off{display:none}
+#weather #wTomBox{display:none}   /* zajtrajšie počasie na hlavnej obrazovke vypnuté (Robo 27. 11.) – je v Meteostanici */
 #wTomBox .wl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--tan)}
 #weather svg{width:52px;height:52px}
 #wTemp{font-family:Fraunces,serif;font-size:42px;line-height:1;color:var(--ink)}
@@ -139,10 +140,10 @@ body.cf-jost #sTemp,body.cf-jost #bigMin{font-family:Jost,sans-serif;font-weight
 #bigMin{font-family:Fraunces,serif;font-weight:600;font-size:84px;line-height:.95;color:var(--ink);font-feature-settings:"tnum" 1}
 #bigUnit{font-size:24px;color:var(--ink-soft)}
 #bigNote{font-size:17px;color:var(--ink-soft);margin-top:2px}
-.tube{position:relative;flex:none;height:26px;border-radius:13px;margin-top:14px;background:#d9c69f;
+.tube{position:relative;overflow:hidden;contain:paint;flex:none;height:26px;border-radius:13px;margin-top:14px;background:#d9c69f;
   box-shadow: inset 0 2px 5px rgba(80,50,20,.35), 0 0 0 2px var(--brass)}
 #fill{position:absolute;left:3px;top:3px;bottom:3px;border-radius:10px;background:var(--state,var(--calm));
-  box-shadow: inset 0 2px 0 rgba(255,255,255,.35);transition:width 1s linear, background .6s}
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.35);transition:background .6s}   /* bez animácie šírky: na tablete po nej ostávali blikajúce bodky (30. 11.) */
 .tubeScale{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-soft);margin-top:5px;padding:0 4px}
 #busMeta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;flex:none}
 /* živé meškanie z Ubianu */
@@ -204,6 +205,18 @@ body.cf-jost #sTemp,body.cf-jost #bigMin{font-family:Jost,sans-serif;font-weight
 .knob.small svg{width:22px;height:22px}
 .vol{display:flex;gap:12px;margin-left:auto;align-items:center}
 .volbar{width:110px;height:8px;border-radius:4px;background:#2a1a0f;box-shadow:inset 0 1px 3px #000}
+.volbar{position:relative;cursor:pointer}
+.volbar::before{content:"";position:absolute;inset:-22px -6px}
+#radio{position:relative}
+#eqBox{position:absolute;right:20px;bottom:96px;z-index:30;display:none;padding:16px 18px 14px;border-radius:14px;
+  background:#2a1a0f;color:var(--cream,#f3e6cc);box-shadow:0 10px 30px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);font-size:16px;min-width:300px}
+#eqBox.on{display:block}
+#eqBox .r{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0}
+#eqBox .r b{font-weight:500;width:70px}
+#eqBox .r span{width:70px;text-align:center;font-variant-numeric:tabular-nums}
+#eqBox .knob.small{width:46px;height:46px}
+#eqBox .ft{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;color:var(--tan,#c9a87a)}
+#eqBox .ft button{background:none;border:1px solid currentColor;color:inherit;border-radius:8px;padding:6px 12px;font:inherit}
 .volbar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--brass-lo),var(--brass-hi))}
 
 /* ============ Kalendár ============ */
@@ -385,7 +398,7 @@ body.lamp #monToday{border-color:rgba(224,160,80,.35)}
 #eleBtn{right:132px;top:180px;width:90px}
 #eleBtn .knob{width:66px;height:66px}
 #eleBtn .knob svg{width:42px;height:42px}
-.cabinet.ele{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 372px;grid-template-rows:238px minmax(0,1fr) 214px}
+.cabinet.ele{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 372px;grid-template-rows:238px minmax(0,1fr) 246px}
 .ele .dial{padding:16px 22px 14px;display:flex;flex-direction:column;min-width:0;min-height:0}
 .ele .head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex:none}
 .ele .sub{font-size:13px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -413,23 +426,32 @@ body.lamp #monToday{border-color:rgba(224,160,80,.35)}
 .bdg.eq,.bdg.na{color:var(--ink-soft);background:rgba(160,120,60,.12)}
 #eWeek .rows{margin-top:auto}
 #eStats{gap:0}
-#eStats .es{flex:1;display:flex;flex-direction:column;justify-content:center;border-top:1px solid rgba(160,120,60,.25);min-height:0}
-#eStats .es:first-child{border-top:0}
+#eStats .es{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;border-top:1px solid rgba(160,120,60,.25);min-height:0;padding:5px 0}
+#eStats .es:first-child{border-top:0;padding-top:0}
+#eStats .es:last-child{padding-bottom:0}
 #eStats .es .t{display:flex;align-items:baseline;gap:10px}
 #eStats .es .t .label{flex:1}
-#eStats .es b{font-family:Fraunces,serif;font-weight:600;font-size:24px;color:var(--ink);white-space:nowrap}
-#eStats .es .x{font-size:13px;color:var(--ink-soft);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#eStats .es b{font-family:Fraunces,serif;font-weight:600;font-size:21px;line-height:1.1;color:var(--ink);white-space:nowrap;font-feature-settings:"tnum" 1}
+#eStats .es .x{font-size:13px;line-height:1.3;color:var(--ink-soft);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#eStats .es>*{flex:none}
+#eStats .es .ebar{height:6px;margin-top:4px}
+#eStats .chips{display:flex;gap:8px;margin-top:5px}
+#eStats .chip{display:flex;align-items:baseline;gap:6px;font:500 13px/1 Jost,sans-serif;color:var(--ink-soft);padding:4px 10px;border-radius:10px;background:rgba(160,120,60,.12);white-space:nowrap}
+#eStats .chip b{font-size:16px;line-height:1}
+#eStats .chip.hi{color:var(--go);background:rgba(181,57,42,.12);box-shadow:inset 0 0 0 1.5px rgba(181,57,42,.35)}
+#eStats .chip.hi b{color:var(--go)}
+.ele .head .label{white-space:nowrap;flex:none}
 .ebar{height:8px;border-radius:4px;background:rgba(160,120,60,.18);overflow:hidden;display:flex;margin-top:5px}
 .ebar i{display:block;height:100%}
 #eGas .rows{display:flex;flex-direction:column;gap:2px;margin-top:8px}
-.grow{padding:9px 0 8px;border-top:1px solid rgba(160,120,60,.25)}
+.grow{padding:6px 0 5px;border-top:1px solid rgba(160,120,60,.25)}
 .grow:first-child{border-top:0}
 .grow .t{display:flex;align-items:baseline;gap:10px}
 .grow .n{flex:1;font-family:Fraunces,serif;font-weight:600;font-size:18px;color:var(--cognac);white-space:nowrap}
-.grow b{font-family:Fraunces,serif;font-weight:600;font-size:34px;line-height:1;color:var(--ink);font-feature-settings:"tnum" 1}
+.grow b{font-family:Fraunces,serif;font-weight:600;font-size:30px;line-height:1;color:var(--ink);font-feature-settings:"tnum" 1}
 .grow b small{font:400 15px Jost,sans-serif;color:var(--ink-soft);margin-left:4px}
 .grow .x{font-size:13px;color:var(--ink-soft);margin-top:4px;display:flex;justify-content:space-between;gap:8px}
-#eGasNote{margin-top:auto;font-size:14px;line-height:1.35;color:var(--ink-soft);border-top:1px solid rgba(160,120,60,.25);padding-top:8px}
+#eGasNote{margin-top:auto;font-size:13.5px;line-height:1.35;color:var(--ink-soft);border-top:1px solid rgba(160,120,60,.25);padding-top:8px}
 #eGasNote b{font-family:Fraunces,serif;font-weight:600;color:var(--ink);font-size:17px}
 #eGasDue{display:none;margin-top:8px;padding:7px 10px;border-radius:8px;font:600 13px/1.25 Jost,sans-serif;letter-spacing:.04em;color:var(--go);background:rgba(181,57,42,.09);box-shadow:inset 0 0 0 1.5px rgba(181,57,42,.35)}
 #eGasDue.on{display:block}
@@ -446,6 +468,14 @@ body.lamp #eMock{background:rgba(0,0,0,.6)}
 body.lamp .erow,body.lamp #eStats .es,body.lamp .grow,body.lamp #eGasNote{border-color:rgba(224,160,80,.18)}
 #night{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 2s}
 body.night #time .sec{visibility:hidden}
+/* čísla na sekundárnych obrazovkách = písmo hlavných hodín (Jost) */
+#eGasNote>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.cf-jost #eBig,body.cf-jost .erow b,body.cf-jost #eStats .es b,body.cf-jost .grow b,body.cf-jost #eGasNote b,
+body.cf-jost #sGrid b,body.cf-jost .gauge .val,body.cf-jost #sDays .t,body.cf-jost #monGrid .dn b,
+body.cf-jost .nRow b,body.cf-jost .nBig b,body.cf-jost .nLR b,body.cf-jost .tMR b,body.cf-jost .tWk b,
+body.cf-jost .dBig b,body.cf-jost .vkBig b,body.cf-jost .vkTiles b,body.cf-jost .lBig,body.cf-jost .oWx b{font-family:Jost,sans-serif;font-weight:400;letter-spacing:-.02em}
+body.cf-jost .erow b,body.cf-jost #eStats .es b,body.cf-jost #sGrid b,body.cf-jost .gauge .val,body.cf-jost #sDays .t,body.cf-jost #monGrid .dn b,body.cf-jost .nLR b,body.cf-jost .oWx b,body.cf-jost #eGasNote b{font-weight:500;letter-spacing:0}
+body.cf-jost svg text[font-family^="Fraunces"][font-weight="600"]:not([font-size="104"]){font-family:Jost,sans-serif;font-weight:500}
 </style>
 </head>
 <body>
@@ -536,6 +566,11 @@ body.night #time .sec{visibility:hidden}
         <div class="volbar"><i id="volI" style="width:70%"></i></div>
         <button class="knob small" id="vUp" aria-label="Hlasnejšie"><svg viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="3" rx="1.5"/><rect x="10.5" y="4" width="3" height="16" rx="1.5"/></svg></button>
       </div>
+    </div>
+    <div id="eqBox" aria-label="Ekvalizér">
+      <div class="r"><b>Basy</b><button class="knob small" data-eq="b" data-d="-2"><svg viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="3" rx="1.5"/></svg></button><span id="eqB">0 dB</span><button class="knob small" data-eq="b" data-d="2"><svg viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="3" rx="1.5"/><rect x="10.5" y="4" width="3" height="16" rx="1.5"/></svg></button></div>
+      <div class="r"><b>Výšky</b><button class="knob small" data-eq="t" data-d="-2"><svg viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="3" rx="1.5"/></svg></button><span id="eqT">0 dB</span><button class="knob small" data-eq="t" data-d="2"><svg viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="3" rx="1.5"/><rect x="10.5" y="4" width="3" height="16" rx="1.5"/></svg></button></div>
+      <div class="ft"><span id="eqNote">Fun rádio, Expres, Europa 2</span><button id="eqFlat">Rovno</button></div>
     </div>
   </section>
 
@@ -641,6 +676,8 @@ const CONFIG = {
   busShow: [["12:00","15:40","dom"]],
   // RÁNO (do Žiliny): od „od“ sa ukazujú len tieto spoje + „navyse“ ďalší; po odchode posledného → obrázok dňa
   busRanne: {od:"06:30", spoje:{"06:47":"Skorší bus", "07:03":"Školský bus"}, navyse:1},
+  // STREDA: od „od“ odpočet na spoj „t“ do Žiliny (tréning); hlásenie „pred“ sekúnd pred odchodom autobusu
+  busTrening: {den:3, od:"14:30", t:"15:27", nazov:"Autobus na tréning", pred:7*60},
   busSchoolDaysOnly: true,     // autobus len v dňoch vyučovania (víkendy, sviatky, prázdniny = obrázok dňa celý deň)
   lamp: "sun",                 // tmavý večerný režim: "sun" = od západu do východu slnka, alebo napr. ["18:00","06:30"]
   dimCurve: [["05:45",.45],["06:30",0],["17:00",0],["20:00",.5]], // postupné stmievanie: 0 = plný jas, .45 = najtmavšie (drží do 22:00)
@@ -674,11 +711,11 @@ const CONFIG = {
 
 /* Rozhlasové stanice – overené streamy (11. 11. 2026) */
 const STATIONS = [
-  {name:"Fun rádio",       short:"Fun",        url:"https://stream.funradio.sk:8000/fun128.mp3"},
-  {name:"Fun 80–90",       short:"Fun 80–90",  url:"https://stream.funradio.sk:8000/80-90-128.mp3"},
-  {name:"Fun Chill",       short:"Chill",      url:"https://stream.funradio.sk:8000/chill128.mp3"},
-  {name:"Rádio Expres",    short:"Expres",     url:"https://stream.bauermedia.sk/128.mp3"},
-  {name:"Europa 2",        short:"Europa 2",   url:"https://stream.bauermedia.sk/europa2.mp3"},
+  {name:"Fun rádio",       short:"Fun",        url:"https://stream.funradio.sk:8000/fun128.mp3", cors:true},
+  {name:"Fun 80–90",       short:"Fun 80–90",  url:"https://stream.funradio.sk:8000/80-90-128.mp3", cors:true},
+  {name:"Fun Chill",       short:"Chill",      url:"https://stream.funradio.sk:8000/chill128.mp3", cors:true},
+  {name:"Rádio Expres",    short:"Expres",     url:"https://stream.bauermedia.sk/128.mp3", cors:true},
+  {name:"Europa 2",        short:"Europa 2",   url:"https://stream.bauermedia.sk/europa2.mp3", cors:true},
   {name:"Rádio Slovensko", short:"Slovensko",  url:"https://icecast.stv.livebox.sk/slovensko_128.mp3"},
   {name:"Regina Stred",    short:"Regina",     url:"https://icecast.stv.livebox.sk/regina-bb_128.mp3"},
   {name:"Rádio Junior",    short:"Junior",     url:"https://icecast.stv.livebox.sk/junior_128.mp3"},
@@ -883,6 +920,12 @@ function fmtIn(ms){
 /* Meškanie (Ubian cez Apps Script: bus=1 do Žiliny, bus=dom príchody domov) – len keď sa autobus zobrazuje */
 const hmOf = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const isSchoolDay = d => d.getDay()%6!==0 && !isHoliday(d) && !isSchoolBreak(d);
+/* Výplň baru: celé pixely a len pri zmene (zlomky pixela + animácia robili na tablete smeti) */
+let fillPx = -1;
+function setFill(frac){
+  const t = $("fill").parentNode, px = Math.round(Math.max(0, t.clientWidth - 6) * frac);
+  if(px !== fillPx){ fillPx = px; $("fill").style.width = px + "px"; }
+}
 /* Ranné spoje do Žiliny, ktoré ešte treba ukázať (len v okne od CONFIG.busRanne.od do odchodu posledného) */
 function ranneSpoje(d){
   const r = CONFIG.busRanne; if(!r || hmOf(d) < r.od) return [];
@@ -894,8 +937,15 @@ function ranneSpoje(d){
             .map(b => ({...b, name: r.spoje[b.t] || ""}))
             .filter(b => b.at - d > -60*1000);   // 1 min tolerancia
 }
-function busMode(d){         // "za" | "dom" | null (= obrázok dňa)
+/* Streda: spoj na tréning (CONFIG.busTrening) – od „od“ do odchodu (1 min tolerancia), LEN v dňoch vyučovania (Robo 1. 12.) */
+function treningSpoj(d){
+  const r = CONFIG.busTrening; if(!r || d.getDay() !== r.den || !isSchoolDay(d) || hmOf(d) < r.od) return null;
+  const b = departuresFor(d).find(x => x.t === r.t);
+  return b && b.at - d > -60*1000 ? {...b, name: r.nazov} : null;
+}
+function busMode(d){         // "za" | "trening" | "dom" | null (= obrázok dňa)
   const f = q.get("bus"); if(f) return f === "off" ? null : f;
+  if(treningSpoj(d)) return "trening";
   if(CONFIG.busSchoolDaysOnly && !isSchoolDay(d)) return null;
   const hm = hmOf(d);
   if(ranneSpoje(d).length) return "za";
@@ -955,7 +1005,7 @@ function renderHome(d){
   $("bigUnit").textContent = unit;
   $("bigNote").textContent = b.late >= 1 ? `príchod okolo ${hhmm(b.exp)} · podľa poriadku ${b.t}` : `príchod ${b.t} · Babkov, Imrišek`;
   const frac = Math.max(0, Math.min(1, toArr/(30*60000)));
-  $("fill").style.width = `calc(${(frac*100).toFixed(2)}% - ${frac>0?6*frac:0}px)`;
+  setFill(frac);
   $("busMeta").innerHTML = liveChip(b, "dom") + gone.map(g => `<span class="chip live bad">${g.t} zrušený</span>`).join("") + `<span class="chip">linka 050127</span>`;
   $("next").innerHTML = `<div class="label" style="margin-bottom:2px">Potom</div>` + list.slice(1,3).map(x =>
     `<div class="row"><span><span class="t">${x.t}</span>${x.late>=1?`<span class="note">mešká ${x.late} min</span>`:""}</span><span class="in">${ymd(x.at)===ymd(d)?fmtIn(x.exp-d):"zajtra"}</span></div>`).join("");
@@ -965,7 +1015,8 @@ function renderBus(){
   $("bus").classList.toggle("idle", !mode);
   if(!mode){ renderPotd(d); return; }
   if(mode === "dom"){ renderHome(d); return; }
-  const list = ranneSpoje(d).length ? ranneSpoje(d) : upcoming(4), b = list[0];
+  const tr = treningSpoj(d);
+  const list = tr ? [tr, ...upcoming(4).filter(x => x.at > tr.at)] : ranneSpoje(d).length ? ranneSpoje(d) : upcoming(4), b = list[0];
   if(!b) return;
   $("busTitle").textContent = b.name || "Autobus do Žiliny"; $("busStop").textContent = b.name ? "do Žiliny · Babkov, Imrišek" : "Babkov, Imrišek";
   const leave = new Date(b.at - CONFIG.walkMin*60000);
@@ -995,8 +1046,8 @@ function renderBus(){
   $("bigUnit").textContent = unit;
   $("bigNote").textContent = note;
   const frac = Math.max(0, Math.min(1, toLeave/(30*60000)));
-  $("fill").style.width = `calc(${(frac*100).toFixed(2)}% - ${frac>0?6*frac:0}px)`;
-  const lc = liveChip(b);   // pri živom stave sa vynechá „linka“, aby sa riadok nezalomil
+  setFill(frac);
+  const lc = liveChip(b, mode === "trening" ? "trening" : "za");   // pri živom stave sa vynechá „linka“, aby sa riadok nezalomil
   $("busMeta").innerHTML = lc + (b.school && !b.name?`<span class="chip">školský spoj</span>`:"") + (b.via?`<span class="chip">${b.via}</span>`:"") + (lc?"":`<span class="chip">linka 050127</span>`);
   $("next").innerHTML = `<div class="label" style="margin-bottom:2px">Potom</div>` + list.slice(1,3).map(x =>
     `<div class="row"><span><span class="t">${x.t}</span>${x.name?`<span class="note">${x.name}</span>`:x.school?'<span class="note">školský</span>':''}</span><span class="in">${ymd(x.at)===ymd(d)?fmtIn(x.at-d):"zajtra"}</span></div>`).join("");
@@ -1273,7 +1324,8 @@ function easter(y){   // Veľkonočná nedeľa (gregoriánsky výpočet)
         h=(19*a+b-d-g+15)%30, i=Math.floor(c/4), k=c%4, l=(32+2*e+2*i-h-k)%7, m=Math.floor((a+11*h+22*l)/114);
   return new Date(y, Math.floor((h+l-7*m+114)/31)-1, ((h+l-7*m+114)%31)+1);
 }
-const season = d => { const m = d.getMonth(); return m < 2 || m === 11 ? "zima" : m < 5 ? "jar" : m < 8 ? "leto" : "jesen"; };
+const season = d => { const m = d.getMonth(); return m < 2 || m === 11 || (m === 10 && d >= adventStart(d.getFullYear())) ? "zima" : m < 5 ? "jar" : m < 8 ? "leto" : "jesen"; };   // zima už od 1. adventnej nedele
+const adventSunday = d => { if(d.getDay() !== 0) return 0; const w = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - adventStart(d.getFullYear()))/6048e5) + 1; return w >= 1 && w <= 4 ? w : 0; };
 const doy = d => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(d.getFullYear(), 0, 1))/864e5);
 const pickDay = (arr, d) => arr[doy(d) % arr.length];
 const MOON_TXT = {"nov":"Mesiac je dnes v nove.","spln":"Dnes v noci svieti spln.","prvá štvrť":"Mesiac je v prvej štvrti.",
@@ -1284,6 +1336,8 @@ const THEMES = {
   f13:       d => ({motif:"clover", fx:"sparkle", title:"Šťastný piatok 13.", line:pickDay(["U nás nosí trinástka šťastie.","Štvorlístok máme, dnes sa bude dariť."], d)}),
   mikulasZajtra: d => ({motif:"boot", fx:"snow", pal:"zima", title:"Zajtra príde Mikuláš", line:"Čižmy vyčistiť a dať do okna."}),
   mikulas:   d => ({motif:"boot", fx:"sparkle", pal:"zima", title:"Mikuláš bol tu!", line:"Čo našli deti v čižmách?"}),
+  advent:    (d,x) => { const w = x.week || adventSunday(d) || 1; return {motif:"candle", fx:null, pal:"zima", title:["Prvá","Druhá","Tretia","Štvrtá"][w-1] + " adventná nedeľa",
+                    line:["Na venci dnes zapálime prvú sviečku.","Na venci už horia dve sviečky.","Tri sviečky horia, Vianoce sú blízko.","Horia všetky štyri. O pár dní sú Vianoce."][w-1]}; },
   eve:       d => ({motif:"tree", fx:"snow", pal:"zima", title:"Štedrý deň", line:"Pokojné a radostné Vianoce celej rodine."}),
   xmas:      d => ({motif:"tree", fx:"snow", pal:"zima", title:"Veselé Vianoce", line:"Rozprávky, koláče a čas spolu."}),
   silvester: d => ({motif:null, fx:"fireworks", pal:"noc", title:"Silvester", line:"Posledný deň roka. O polnoci ohňostroj!"}),
@@ -1319,6 +1373,7 @@ function pickTheme(d, dark){
   if(ed === 0 || ed === 1) return ["velkanoc", {pondelok: ed === 1}];
   for(const e of evs){ const m = /^Meniny\s*[–-]\s*(.+)$/.exec(e.n); if(m) return ["meniny", {name:m[1], many:m[1].includes(",")}]; }
   if(d.getDay() === 5 && d.getDate() === 13) return ["f13", {}];
+  if(adventSunday(d)) return ["advent", {week: adventSunday(d)}];
   const brk = SCHOOL_BREAKS.find(([a]) => a === ymd(addDays(d,1)));
   if(brk && isSchoolDay(d)) return ["prazdninyZajtra", {leto: d.getMonth() >= 5 && d.getMonth() <= 7}];
   if(SCHOOL_BREAKS.some(([a]) => a === ymd(d))) return ["prazdniny", {}];
@@ -1628,20 +1683,29 @@ function scJesen(a){
 }
 
 
-function scVecer(a, d){
+/* zima = december – február a november od 1. adventnej nedele; večerné scény vtedy dostanú sneh */
+function zimaD(d){ const m = d.getMonth(); if(m === 11 || m < 2) return true; if(m !== 10) return false; const x = new Date(d.getFullYear(), 11, 24); x.setDate(x.getDate() - x.getDay() - 21); return d >= x; }
+const NSNOW = "#d5d8f0";
+function scVecer(a, d){ const z = zimaD(d), R = a.R;
   a.night({moon:[112, 98, 36, moonP(d)]});
   // kopce
   a.s("M0 234C50 206 112 200 172 216C232 232 300 196 420 212V300H0Z", "nhill", {ni:1, o:.75});
   a.cl("M0 234C50 206 112 200 172 216C232 232 300 196 420 212", "#a9abd6", 1, .3);
   a.s("M0 252C70 230 150 242 230 247C300 252 360 232 420 240V300H0Z", "nhill2", {ni:1, o:.92});
-  nfir(a, 46, 266, 100, 54, "nfir"); nfir(a, 88, 268, 68, 40, "nfir2"); nfir(a, 374, 264, 80, 46, "nfir"); nfir(a, 400, 266, 50, 30, "nfir2");
+  if(z){ a.s("M0 234C50 206 112 200 172 216C232 232 300 196 420 212V300H0Z", "#aab0dc", {ni:1, o:.3}); a.s("M0 252C70 230 150 242 230 247C300 252 360 232 420 240V300H0Z", "#bcc2e8", {ni:1, o:.34}); }
+  const FR = [[46, 266, 100, 54, "nfir"], [88, 268, 68, 40, "nfir2"], [374, 264, 80, 46, "nfir"], [400, 266, 50, 30, "nfir2"]];
+  FR.forEach(([x, b, h, w, c]) => { nfir(a, x, b, h, w, c);
+    if(z){ a.s(`M${x} ${f1(b - h)}L${f1(x + w*.13)} ${f1(b - h*.74)}Q${x} ${f1(b - h*.8)} ${f1(x - w*.13)} ${f1(b - h*.74)}Z`, NSNOW, {ni:1, o:.9});
+      a.cl(`M${f1(x - w*.2)} ${f1(b - h*.5)}q${f1(w*.2)} ${f1(-h*.07)} ${f1(w*.4)} 0M${f1(x - w*.32)} ${f1(b - h*.25)}q${f1(w*.32)} ${f1(-h*.07)} ${f1(w*.64)} 0`, NSNOW, 2.6, .8); } });
   a.nground();
+  if(z){ a.wash(elp(210, 292, 240, 36), "#c9cdf0", .36, 0); a.cl("M0 262C90 254 180 267 270 259S380 256 420 262", NSNOW, 2.4, .6); }
   // domček
   a.s(rect(284, 182, 10, 22), "#6a5a80", {w:.7});
   a.cl("M289 178C283 166 296 158 290 146C285 136 297 128 292 114", "#c4c2e0", 6, .16); a.cl("M289 178C283 166 296 158 290 146C285 136 297 128 292 114", "#e6e4f4", 2, .22);
   a.s("M216 263V214L260 180L304 214V263Z", "nwall");
   a.sh("M260 180L304 214V263H268Z", .3);
   a.s("M207 216L260 173L313 216L307 223L260 186L213 223Z", "nroof");
+  if(z){ a.s("M207 216L260 173L313 216L309.5 219.5L260 180L210.5 219.5Z", NSNOW, {w:.6, o:.92}); a.cl("M283 182h12", NSNOW, 3.2, .92); }
   a.glow(238, 238, 30, "flame", .5); a.glow(282, 238, 26, "flame", .42); a.glow(260, 203, 13, "flame", .45);
   a.s(rect(229, 228, 18, 20), "flame", {w:.7}); a.l("M238 228v20M229 238h18", "brown", .8);
   a.s(rect(273, 228, 18, 20), "flame", {w:.7}); a.l("M282 228v20M273 238h18", "brown", .8);
@@ -1650,8 +1714,10 @@ function scVecer(a, d){
   a.wash(elp(238, 269, 30, 5), "flame", .32, 0); a.wash(elp(282, 268, 24, 4), "flame", .24, 0);
   // plot
   a.cl("M312 252H366M312 258H366", "#7d7aa8", 1.1, .8); for(let x = 316; x <= 364; x += 8) a.cl(`M${x} 247v17`, "#7d7aa8", 1.6, .85);
+  if(z) a.cl("M312 250.6H366", NSNOW, 1.5, .8);
   // konár so sovou
   a.cl("M430 70C392 79 352 74 300 88", "nink", 4.2); a.cl("M356 76C350 64 342 60 332 58M390 77C386 90 378 95 368 99M318 84C312 92 306 94 300 100", "nink", 2);
+  if(z) a.cl("M428 68C392 77 356 72.5 322 80", NSNOW, 2, .7);
   a.s("M327 64C326 44 352 44 351 64C351 76 346 82 339 82C332 82 327 76 327 64Z", "#9a8aa6");
   a.s("M329 54L330 45L337 50Z", "#9a8aa6", {w:.6}); a.s("M349 54L348 45L341 50Z", "#9a8aa6", {w:.6});
   a.sh("M347 58C353 65 351 77 345 80C348 73 348 65 347 58Z", .3);
@@ -1660,6 +1726,7 @@ function scVecer(a, d){
   a.s("M337.5 61L339 65.5L340.5 61Z", "flame", {w:.5});
   a.l("M334 69q1.5 2 3 0M341 69q1.5 2 3 0M337.5 74q1.5 2 3 0", "brown", .7, .7);
   a.cl("M335 82v3M343 82v3", "flame", 1.4, .9);
+  if(z) for(let i = 0; i < 44; i++){ const x = R()*420, y = 8 + R()*250; if(Math.hypot(x - 112, y - 98) < 44) continue; a.dot(x, y, .8 + R()*1.4, "#eef0ff", .5 + R()*.35); }
 }
 scVecer.dark = 1;
 SCN.bday = [scBday]; SCN.xmas = [scXmas]; SCN.jesen = [scJesen]; SCN.vecer = [scVecer];
@@ -1951,7 +2018,58 @@ function scValentin(a){ const R = a.R;
   a.cl("M250 266Q318 274 378 256", "moss", 2.2); g1_lf(a, 300, 270, -72, 20); g1_lf(a, 330, 268, 110, 18, "pine");
   g1_rose(a, 388, 250, 14, "red", "rose");
 }
-SCN.meniny = [scMeniny]; SCN.f13 = [scF13]; SCN.mikulasZajtra = [scMikZ]; SCN.mikulas = [scMikulas]; SCN.eve = [scEve]; SCN.silvester = [scSilvester]; SCN.novyrok = [scNovyrok]; SCN.valentin = [scValentin];
+/* ---------- ADVENT: veniec so štyrmi sviečkami, horí toľko, koľká je adventná nedeľa ---------- */
+function g1_adventWeek(d){ const x = new Date(d.getFullYear(), 11, 24); x.setDate(x.getDate() - x.getDay() - 21);
+  const t = new Date(d.getFullYear(), d.getMonth(), d.getDate()); return t < x ? 1 : Math.min(4, Math.floor(Math.round((t - x)/864e5)/7) + 1); }
+function g1_sprig(a, x, y, rot, len, c){ a.g(`translate(${f1(x)} ${f1(y)}) rotate(${f1(rot)}) scale(${f1(len/24)})`, () => {
+  a.cl("M0 0V-24M0 -4l-6 -6M0 -4l6 -6M0 -10l-6 -6M0 -10l6 -6M0 -16l-5 -5M0 -16l5 -5", c, 2.3, .92); a.l("M0 0V-23", "brown", .6, .45); }); }
+function g1_acandle(a, x, y, w, h, c, lit){
+  if(lit) a.glow(x, y - h - 18, 46, "flame", .5);
+  a.s(rrect(x - w/2, y - h, w, h, 2), c); a.sh(rect(x + w*.18, y - h + 1, w*.32, h - 1), .11); a.hi(rect(x - w/2 + 2.4, y - h + 8, 2.6, h - 16), .4);
+  a.s(`M${x - w/2} ${y - h + 2}q${f1(w*.2)} 7 ${f1(w*.36)} 1.6q${f1(w*.14)} 9 ${f1(w*.36)} .8q${f1(w*.14)} 5 ${f1(w*.28)} -1.8v-2.6h${-w}Z`, "white", {w:.5});
+  a.l(`M${x} ${y - h}v-7`, "brown", .9);
+  if(lit){ a.s(`M${x} ${y - h - 31}c7.5 8.5 7.5 17 0 21.5c-7.5 -4.5 -7.5 -13 0 -21.5Z`, "flame", {o:.95, w:.6}); a.hi(`M${x} ${y - h - 22}c2.8 3.6 2.8 7.4 0 9.4c-2.8 -2 -2.8 -5.8 0 -9.4Z`, .8); }
+}
+function scAdvent(a, d){ const R = a.R, n = g1_adventWeek(d), cx = 258, cy = 224, rx = 104, ry = 24, GC = ["pine", "moss", "pine", "sage"];
+  a.bg({wall:"butter", wall2:"blush", ground:"tan", bx:210, by:150, brx:192, bry:124, gy:262});
+  // okno so zasneženým večerom
+  g1_window(a, 26, 36, 116, 150, () => {
+    a.glow(112, 66, 20, "butter", .55); a.s(elp(112, 66, 7, 7), "butter", {w:.6});
+    a.s("M26 142Q58 124 88 136T142 128V190H26Z", "snow", {w:.6});
+    nfir(a, 50, 142, 34, 22, "pine"); nfir(a, 70, 138, 46, 28, "moss"); nfir(a, 122, 134, 30, 20, "pine");
+    for(let i = 0; i < 24; i++) a.dot(35 + R()*100, 45 + R()*100, .9 + R()*1.2, "white", .9); });
+  a.s(rrect(18, 184, 132, 9, 2), "white"); a.sh(rect(22, 193, 124, 3), .13);
+  // slamené hviezdy
+  [[214,50,11],[282,34,9],[384,58,11]].forEach(([x, y, r]) => { a.l(`M${x} 10V${y - r}`, "brown", .6, .5); a.s(star5(x, y, r, r*.36), "mustard", {w:.6}); a.g(`rotate(36 ${x} ${y})`, () => a.s(star5(x, y, r*.8, r*.3), "butter", {w:.5})); a.dot(x, y, 1.6, "rust"); });
+  // veniec: zadná polovica, sviečky, predná polovica
+  const pt = t => [cx + rx*Math.cos(t), cy + ry*Math.sin(t)];
+  const sprigs = (t0, t1, cnt) => { for(let i = 0; i < cnt; i++){ const t = t0 + (t1 - t0)*(i + .5)/cnt + (R() - .5)*.05, [x, y] = pt(t);
+    const tang = Math.atan2(-rx*Math.sin(t), -ry*Math.cos(t))*180/Math.PI, side = i % 3 === 0 ? 0 : (i % 3 === 1 ? 46 : -46);
+    g1_sprig(a, x + (R() - .5)*8, y + (R() - .5)*6, tang + side + (R() - .5)*24, 19 + R()*8, GC[i % 4]); } };
+  const cand = i => { const lit = i < n, [t, w, h] = [[2.62, 22, 72], [4.28, 20, 62], [5.15, 20, 62], [.52, 22, 72]][i], [x, y] = pt(t), hh = h - (lit ? 7*(n - 1 - i) : 0);
+    g1_acandle(a, f1(x)*1, f1(y)*1, w, hh, i === 2 ? "blush" : "red", lit);
+    [-62, -100, 62, 100].forEach((r, j) => g1_sprig(a, x + (j < 2 ? -4 : 4), y + 3, r + (R() - .5)*14, 13 + R()*4, GC[(i + j) % 4])); };
+  a.sh(elp(cx + 4, cy + 27, rx + 22, 8), .13);
+  a.cl(`M${cx - rx} ${cy}A${rx} ${ry} 0 0 1 ${cx + rx} ${cy}`, "pine", 24, .8);
+  sprigs(Math.PI*1.02, Math.PI*1.98, 26);
+  cand(1); cand(2);
+  a.cl(`M${cx - rx} ${cy}A${rx} ${ry} 0 0 0 ${cx + rx} ${cy}`, "pine", 26, .85);
+  a.cl(`M${cx - rx + 8} ${cy + 5}A${rx - 8} ${ry - 3} 0 0 0 ${cx + rx - 8} ${cy + 5}`, "#4f7362", 7, .35);
+  sprigs(.02, Math.PI*.98, 30);
+  cand(0); cand(3);
+  // ozdoby na venci: bobule, sušený pomaranč, hviezdičky, mašľa
+  [[.95,0],[1.25,3],[2.05,-2],[2.3,2],[.28,1]].forEach(([t, o]) => { const [x, y] = pt(t); [[0,0],[6,2],[2,6]].forEach(([dx, dy]) => { a.s(elp(x + dx + o, y + dy + 2, 3.3, 3.3), "red", {w:.5}); a.dot(x + dx + o - 1, y + dy + 1, .8, "white", .7); }); });
+  [[1.02, 9], [2.48, 8]].forEach(([t, r]) => { const [x, y] = pt(t); a.s(elp(x, y - 3, r, r*.82), "orange", {w:.6}); a.s(elp(x, y - 3, r*.72, r*.58), "butter", {ni:1, o:.8}); a.l(`M${f1(x - r*.7)} ${f1(y - 3)}h${f1(r*1.4)}M${f1(x)} ${f1(y - 3 - r*.6)}v${f1(r*1.2)}M${f1(x - r*.5)} ${f1(y - 3 - r*.42)}l${f1(r)} ${f1(r*.84)}M${f1(x + r*.5)} ${f1(y - 3 - r*.42)}l${f1(-r)} ${f1(r*.84)}`, "brown", .5, .5); });
+  [[.72, 6], [1.9, 5.4], [5.6, 4.6], [3.75, 4.6]].forEach(([t, r]) => { const [x, y] = pt(t); a.s(star5(x, y - 2, r), "flame", {w:.5}); });
+  a.g(`translate(${cx} ${cy + ry + 3})`, () => { a.s("M0 0C-9 -13 -27 -12 -24 -1C-22 7 -9 6 0 0Z", "red"); a.s("M0 0C9 -13 27 -12 24 -1C22 7 9 6 0 0Z", "red");
+    a.s("M-3 2L-13 20L-6 17L-3 22L1 3Z", "red", {w:.6}); a.s("M3 2L13 20L6 17L3 22L-1 3Z", "red", {w:.6}); a.s(elp(0, 0, 4.6, 4.2), "rose", {w:.6}); a.hi(elp(-14, -5, 4, 2), .35); });
+  // perníky a jablko pod oknom
+  a.sh(elp(84, 262, 62, 5), .11); a.s(elp(82, 256, 58, 8), "white"); a.sh("M24 256A58 8 0 0 0 140 256A58 12 0 0 1 24 256Z", .1);
+  [[58, 249, 11, -8], [88, 251, 12, 12]].forEach(([x, y, r, rot]) => a.g(`rotate(${rot} ${x} ${y})`, () => { a.s(star5(x, y, r, r*.52), "rust", {w:.6}); a.cl(star5(x, y, r*.62, r*.32), "white", 1, .85); a.dot(x, y, 1.2, "white", .9); }));
+  a.s(g1_hd(116, 249, .42), "rust", {w:.6}); a.cl(g1_hd(116, 249, .27), "white", 1, .85);
+  apple(a, 166, 256, 9.5, "red");
+}
+SCN.meniny = [scMeniny]; SCN.f13 = [scF13]; SCN.mikulasZajtra = [scMikZ]; SCN.mikulas = [scMikulas]; SCN.eve = [scEve]; SCN.silvester = [scSilvester]; SCN.novyrok = [scNovyrok]; SCN.valentin = [scValentin]; SCN.advent = [scAdvent];
 /* ===== scény skupiny G2: velkanoc, deti, halloween, dusicky, prazdninyZajtra, prazdniny, skola, rain (2 varianty) ===== */
 function g2_eggD(rx, ry){ return `M0 ${f1(-ry)}C${f1(rx*.72)} ${f1(-ry)} ${f1(rx)} ${f1(-ry*.05)} ${f1(rx)} ${f1(ry*.3)}C${f1(rx)} ${f1(ry*.78)} ${f1(rx*.56)} ${f1(ry)} 0 ${f1(ry)}C${f1(-rx*.56)} ${f1(ry)} ${f1(-rx)} ${f1(ry*.78)} ${f1(-rx)} ${f1(ry*.3)}C${f1(-rx)} ${f1(-ry*.05)} ${f1(-rx*.72)} ${f1(-ry)} 0 ${f1(-ry)}Z`; }
 function g2_egg(a, x, y, rx, ry, c, rot = 0, pat = 0, c2 = "cream"){
@@ -2784,7 +2902,7 @@ function scJesen2(a){
   a.l(elp(222, 266, 9, 4.6) + elp(202, 266, 9, 4.6) + "M211 265.4q1 -1.6 2 0M193 265C186 262 180 262 176 263", "brown", 1);
 }
 /* ---------- VEČER 2: jazero s odrazom mesiaca, stan a ohník ---------- */
-function scVecer2(a, d){
+function scVecer2(a, d){ if(zimaD(d)) return scVecer(a, d);   // stan pri ohni je letná scéna – v zime zasnežený domček
   const R = a.R, p = moonP(d), ill = (1 - Math.cos(2*Math.PI*p))/2;
   a.night({moon:[304, 84, 30, p]});
   a.s("M0 206C40 178 76 150 112 174C140 152 172 130 206 170C240 190 280 178 320 188C360 178 394 168 420 182V212H0Z", "nhill", {ni:1, o:.72});
@@ -2972,7 +3090,7 @@ function wasteNotice(d){
                         .map(m => m[1].replace(/\s*odpad$/i,"").replace(/^plasty a papier$/i,"plasty, papier"));
   const h = d.getHours();
   if(h >= 16){ const k = kinds(addDays(d,1)); if(k.length) return `${BIN}<span><b>${k.length>1?"Vylož smetiaky":"Vylož smetiak"}</b> · ${k.length>1?"":"zajtra "}${esc(k.join(" + "))}</span>`; }
-  if(h < 10){ const k = kinds(d); if(k.length) return `${BIN}<span><b>Dnes vývoz</b> · ${esc(k.join(" + "))}</span>`; }
+  if(h < 8){ const k = kinds(d); if(k.length) return `${BIN}<span><b>Dnes vývoz</b> · ${esc(k.join(" + "))}</span>`; }
   return "";
 }
 function renderXmas(){
@@ -2980,8 +3098,11 @@ function renderXmas(){
   const eve = new Date(y,11,24), today = new Date(y,d.getMonth(),d.getDate());
   const days = Math.round((eve - today)/864e5);
   let cls="", html="";
-  const w = wasteNotice(d);
-  if(w){ cls="p-waste"; html=w; }
+  const w = wasteNotice(d), vent = window.vlhNotice ? vlhNotice() : "";   // 💧 „Vetraj“ z vlhkost.js má prednosť
+  const iss = !vent && window.oblNotice ? oblNotice() : "";   // 🛰 ISS z obloha.js (20 min pred viditeľným preletom)
+  if(vent){ cls="p-vent"; html=vent; }
+  else if(iss){ cls="p-iss"; html=iss; }
+  else if(w){ cls="p-waste"; html=w; }
   else if(d.getMonth()===11 && (d.getDate()===25 || d.getDate()===26)){ cls="p-xmas"; html=`${XMAS_ICONS.star}<span>Veselé Vianoce</span>`; }
   else if(days===0){ cls="p-eve"; html=`${XMAS_ICONS.star}<span>Dnes je <b>Štedrý deň</b></span>`; }
   else if(days>0 && (d.getMonth()>=10)){
@@ -3016,15 +3137,34 @@ function chime(){
   }catch(e){}
 }
 window.testChime = chime;
+/* Hlásenie (reč) po cinku – mp3 vložené v hlasenie.js, prehráva sa cez ten istý AudioContext ako cink */
+const hlasBuf = {};
+function hlasenie(kto = "skolsky"){
+  try{
+    const data = window["HLASENIE_" + kto.toUpperCase()];
+    if(!data) return;
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==="suspended") actx.resume();
+    const hraj = buf => { const s = actx.createBufferSource(); s.buffer = buf; s.connect(actx.destination); s.start(actx.currentTime + 1.6); };
+    if(hlasBuf[kto]) return hraj(hlasBuf[kto]);
+    const bin = atob(data.split(",")[1]), u8 = new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) u8[i] = bin.charCodeAt(i);
+    actx.decodeAudioData(u8.buffer, buf => { hlasBuf[kto] = buf; hraj(buf); }, () => {});
+  }catch(e){}
+}
+window.testHlasenie = (kto) => { chime(); hlasenie(kto); };
+/* kedy zvoní: sekundy pred ODCHODOM AUTOBUSU; hlas = po cinku aj hlásenie */
+const CINK = {"06:47": {pred: 10*60}, "07:03": {pred: 7.5*60, hlas: true}};
 let chimed = "";
 function morningChime(){
   const d = now(), wd = d.getDay();
   if(wd===0 || wd===6 || isHoliday(d) || isSchoolBreak(d)) return;
-  const b = upcoming(1)[0]; if(!b || ymd(b.at)!==ymd(d)) return;
-  if(!(CONFIG.busRanne && CONFIG.busRanne.spoje[b.t])) return;   // zvuk len pri Skoršom a Školskom buse
-  const toLeave = (b.at - CONFIG.walkMin*60000) - d;
+  const tr = treningSpoj(d);                                      // streda: Autobus na tréning
+  const b = tr || upcoming(1)[0]; if(!b || ymd(b.at)!==ymd(d)) return;
+  const c = tr ? {pred: CONFIG.busTrening.pred, hlas: "trening"} : CINK[b.t]; if(!c) return;   // zvuk len pri vybraných spojoch
+  const toBus = b.at - d;
   const key = ymd(d)+b.t;
-  if(toLeave <= 5*60000 && toLeave > 4*60000 && chimed !== key){ chimed = key; chime(); }
+  if(toBus <= c.pred*1000 && toBus > (c.pred-60)*1000 && chimed !== key){ chimed = key; chime(); if(c.hlas) hlasenie(c.hlas === true ? "skolsky" : c.hlas); }
 }
 
 /* ================= KALENDÁR ================= */
@@ -3094,13 +3234,58 @@ function renderCal(){
 }
 
 /* ================= RÁDIO ================= */
-const audio = $("audio");
+/* Dva prehrávače: audioRaw hrá priamo (stanice bez CORS – STVR, alebo EQ na nule),
+   audioEq ide cez Web Audio ekvalizér (len stanice s cors:true; CORS overené 1. 12. 2026).
+   Keď AudioContext nebeží, hrá sa radšej bez EQ než potichu. */
+const audioRaw = $("audio");
+const audioEq = new Audio(); audioEq.preload = "none"; audioEq.crossOrigin = "anonymous";
+let audio = audioRaw;
 let cur = CONFIG.defaultStation, playing = false;
 try{ const s = +localStorage.getItem("station"); if(STATIONS[s]) cur = s; }catch(e){}
-audio.volume = (()=>{ try{ return +(localStorage.getItem("vol") ?? 0.7); }catch(e){ return .7; } })();
+audioRaw.volume = audioEq.volume = (()=>{ try{ return +(localStorage.getItem("vol") ?? 0.7); }catch(e){ return .7; } })();
 const ICON_PLAY = `<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>`;
 const ICON_PAUSE= `<svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>`;
 const pos = i => 6 + i*(88/(STATIONS.length-1)); // % pozícia na stupnici
+
+/* --- Ekvalizér: basy = low-shelf 150 Hz, výšky = high-shelf 6 kHz, ±dB po 2; predzosilnenie znižuje o najväčší zdvih (bez orezania) --- */
+const EQ = (()=>{ try{ const e = JSON.parse(localStorage.getItem("eq")); if(e && isFinite(e.b) && isFinite(e.t)) return e; }catch(e){} return {b:0, t:0}; })();
+const EQ_MIN = -6, EQ_MAX = 12;
+let eqN = null;
+function eqApply(){
+  if(!eqN) return;
+  const t = actx.currentTime;
+  eqN.low.gain.setTargetAtTime(EQ.b, t, .05);
+  eqN.high.gain.setTargetAtTime(EQ.t, t, .05);
+  eqN.pre.gain.setTargetAtTime(Math.pow(10, -Math.max(0, EQ.b, EQ.t)/20), t, .05);
+}
+async function eqReady(){
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    if(!eqN){
+      const src = actx.createMediaElementSource(audioEq);
+      const pre = actx.createGain();
+      const low = actx.createBiquadFilter(); low.type = "lowshelf"; low.frequency.value = 150;
+      const high = actx.createBiquadFilter(); high.type = "highshelf"; high.frequency.value = 6000;
+      src.connect(pre).connect(low).connect(high).connect(actx.destination);
+      const an = actx.createAnalyser(); an.fftSize = 2048; pre.connect(an);
+      eqN = {src, pre, low, high, an}; eqApply();
+      window.eqN = eqN;   // ladenie
+    }
+    if(actx.state !== "running") await Promise.race([actx.resume(), new Promise(r => setTimeout(r, 400))]);
+    return actx.state === "running";
+  }catch(e){ return false; }
+}
+let eqZlyhal = false;   // poistka: ak cez EQ ide ticho (napr. CORS na tablete), do reštartu hrá bez EQ
+const eqWant = () => !!(!eqZlyhal && STATIONS[cur].cors && (EQ.b || EQ.t));
+function eqStraz(){
+  let n = 0, max = 0; const d = new Float32Array(2048);
+  const t = setInterval(() => {
+    if(audio !== audioEq || !playing || audioEq.paused){ clearInterval(t); return; }
+    eqN.an.getFloatTimeDomainData(d); for(const x of d) max = Math.max(max, Math.abs(x));
+    if(++n >= 8){ clearInterval(t); if(max < 1e-5){ eqZlyhal = true; start(); } }
+  }, 500);
+}
+
 function buildStations(){
   const box = $("stations");
   STATIONS.forEach((s,i)=>{
@@ -3110,7 +3295,7 @@ function buildStations(){
     box.appendChild(b);
   });
 }
-function setStatus(txt,on){ $("rStatus").classList.toggle("on",!!on); $("rStatus").lastElementChild.textContent = txt; }
+function setStatus(txt,on){ $("rStatus").classList.toggle("on",!!on); $("rStatus").lastElementChild.textContent = txt + (on && audio === audioEq ? " · EQ" : ""); }
 function renderRadio(){
   $("needle").style.left = `calc(${pos(cur)}%)`;
   document.querySelectorAll(".st").forEach((el,i)=>el.classList.toggle("cur", i===cur));
@@ -3118,22 +3303,62 @@ function renderRadio(){
   $("play").innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
   $("volI").style.width = Math.round(audio.volume*100)+"%";
 }
-function start(){
-  audio.src = STATIONS[cur].url; playing = true; setStatus("ladím…", true);
-  audio.play().catch(()=>{ playing=false; setStatus("nedá sa prehrať", false); renderRadio(); });
+const clear = el => { if(el.getAttribute("src")){ el.pause(); el.removeAttribute("src"); el.load(); } };
+let startId = 0;
+async function start(){
+  const id = ++startId;
+  playing = true; setStatus("ladím…", true); renderRadio();
+  const useEq = eqWant() && await eqReady();
+  if(id !== startId || !playing) return;            // medzitým iný štart alebo stop
+  const el = useEq ? audioEq : audioRaw;
+  clear(el === audioEq ? audioRaw : audioEq);
+  audio = el;
+  el.src = STATIONS[cur].url; setStatus("ladím…", true);
+  el.play().catch(()=>{ if(audio !== el) return; playing=false; setStatus("nedá sa prehrať", false); renderRadio(); });
   renderRadio();
 }
-function stop(){ audio.pause(); audio.removeAttribute("src"); audio.load(); playing=false; setStatus("vypnuté", false); renderRadio(); }
+function stop(){ startId++; clear(audioRaw); clear(audioEq); playing=false; setStatus("vypnuté", false); renderRadio(); }
 function tune(i, autoplay){ cur=i; try{localStorage.setItem("station",i);}catch(e){} if(autoplay||playing) start(); else renderRadio(); }
-audio.addEventListener("playing", ()=> setStatus("hrá", true));
-audio.addEventListener("waiting", ()=> playing && setStatus("načítavam…", true));
 let retry;
-audio.addEventListener("error", ()=>{ if(!playing) return; setStatus("bez signálu – skúšam znova", false); clearTimeout(retry); retry=setTimeout(()=> playing && start(), 5000); });
-audio.addEventListener("stalled", ()=>{ if(!playing) return; clearTimeout(retry); retry=setTimeout(()=> playing && audio.paused===false && audio.readyState<3 && start(), 8000); });
+[audioRaw, audioEq].forEach(el => {
+  const mine = () => el === audio && playing;
+  el.addEventListener("playing", ()=>{ if(!mine()) return; setStatus("hrá", true); if(el === audioEq) eqStraz(); });
+  el.addEventListener("waiting", ()=> mine() && setStatus("načítavam…", true));
+  el.addEventListener("error", ()=>{ if(!mine() || !el.getAttribute("src")) return; setStatus("bez signálu – skúšam znova", false); clearTimeout(retry); retry=setTimeout(()=> playing && start(), 5000); });
+  el.addEventListener("stalled", ()=>{ if(!mine()) return; clearTimeout(retry); retry=setTimeout(()=> playing && audio===el && el.paused===false && el.readyState<3 && start(), 8000); });
+});
 $("play").onclick = () => playing ? stop() : start();
-const vol = dv => { audio.volume = Math.max(0,Math.min(1, Math.round((audio.volume+dv)*10)/10)); try{localStorage.setItem("vol",audio.volume);}catch(e){} renderRadio(); };
+const vol = dv => { const v = Math.max(0,Math.min(1, Math.round((audio.volume+dv)*10)/10)); audioRaw.volume = audioEq.volume = v; try{localStorage.setItem("vol",v);}catch(e){} renderRadio(); };
 $("vDown").onclick = () => vol(-.1);
 $("vUp").onclick = () => vol(+.1);
+
+/* --- Panel ekvalizéra: ťuk na pásik hlasitosti; zatvorí sa ťukom mimo alebo sám po 20 s --- */
+let eqT;
+function eqRender(){
+  const f = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v) + " dB";
+  $("eqB").textContent = f(EQ.b); $("eqT").textContent = f(EQ.t);
+  $("eqNote").textContent = STATIONS[cur].cors ? "Platí pre Fun, Expres, Europa 2" : "Táto stanica hrá bez EQ";
+}
+function eqOpen(on){
+  $("eqBox").classList.toggle("on", on); clearTimeout(eqT);
+  if(on){ eqRender(); eqT = setTimeout(()=> eqOpen(false), 20000); }
+}
+function eqSet(b, t){
+  const before = eqWant();
+  EQ.b = Math.max(EQ_MIN, Math.min(EQ_MAX, b)); EQ.t = Math.max(EQ_MIN, Math.min(EQ_MAX, t));
+  try{ localStorage.setItem("eq", JSON.stringify(EQ)); }catch(e){}
+  eqApply(); eqRender(); eqOpen(true);
+  if(playing && before !== eqWant()) start();       // prepnúť medzi priamym a EQ prehrávačom
+}
+document.querySelector("#radio .volbar").addEventListener("click", e => { e.stopPropagation(); eqOpen(!$("eqBox").classList.contains("on")); });
+$("eqBox").addEventListener("click", e => {
+  e.stopPropagation();
+  const k = e.target.closest("[data-eq]");
+  if(k) eqSet(EQ.b + (k.dataset.eq === "b" ? +k.dataset.d : 0), EQ.t + (k.dataset.eq === "t" ? +k.dataset.d : 0));
+  else if(e.target.closest("#eqFlat")) eqSet(0, 0);
+  else eqOpen(true);
+});
+document.addEventListener("click", () => $("eqBox").classList.contains("on") && eqOpen(false));
 
 /* ================= ⚡ ENERGIA – elektrina (SSD IMS cez Apps Script ?ele=1) + plyn (odpočty z fotiek) =================
    Údaje pripravuje Energia.gs v Apps Scripte (tabuľka „Tablet – spotreba elektriny (SSD)“).
@@ -3275,7 +3500,7 @@ function renderEle(){
 
     // posledných 30 dní
     const g2 = $("eMonthG"), [W2, H2] = svgBox(g2);
-    $("eMonthS").textContent = stTxt;
+    $("eMonthS").innerHTML = avg30 ? `<span style="border-bottom:2px dashed var(--ink);opacity:.7">&nbsp;&nbsp;&nbsp;</span> priemer ${fN(avg30)} kWh/deň` : stTxt;
     const ds = []; for(let i = 29; i >= 0; i--) ds.push(addDays(lastD, -i));
     const vals = ds.map(kwh), mx2 = Math.max(...vals.map(v => v || 0), 1)*1.1, L2 = 30, B2 = 18, T2 = 8, bw2 = (W2 - L2)/30;
     let s2 = "";
@@ -3284,9 +3509,9 @@ function renderEle(){
     ds.forEach((d, i) => {
       const v = vals[i]; const we = d.getDay() === 0 || d.getDay() === 6;
       if(v != null){ const hh = (H2-B2-T2)*v/mx2; s2 += `<rect class="${i === 29 ? "bpk" : we ? "b2" : "b1"}" x="${L2 + i*bw2 + bw2*.15}" y="${H2-B2-hh}" width="${bw2*.7}" height="${hh}" rx="1.5"/>`; }
-      if(d.getDate() % 5 === 0 || i === 29) s2 += `<text class="ax" x="${L2 + i*bw2 + bw2/2}" y="${H2-3}" text-anchor="middle">${d.getDate()}.</text>`;
+      if((d.getDate() % 5 === 0 && i < 27) || i === 29) s2 += `<text class="ax" x="${i === 29 ? W2 : L2 + i*bw2 + bw2/2}" y="${H2-3}" text-anchor="${i === 29 ? "end" : "middle"}">${d.getDate()}.</text>`;
     });
-    if(avg30){ const yy = H2-B2-(H2-B2-T2)*avg30/mx2; s2 += `<line class="ln" x1="${L2}" x2="${W2}" y1="${yy}" y2="${yy}"/><text class="lbl" x="${W2-2}" y="${yy-5}" text-anchor="end">Ø ${fN(avg30)}</text>`; }
+    if(avg30){ const yy = H2-B2-(H2-B2-T2)*avg30/mx2; s2 += `<line class="ln" x1="${L2}" x2="${W2}" y1="${yy}" y2="${yy}"/>`; }
     g2.innerHTML = s2;
 
     // pohotovostná spotreba, maximum výkonu, VT/NT
@@ -3301,7 +3526,16 @@ function renderEle(){
     const rok = (() => { const r = sumR(addDays(lastD, -364), 365); return r.c >= 300 ? r : null; })();   // posledných 365 dní, ak je dosť údajov
     $("eStats").innerHTML =
       `<div class="es"><div class="t"><span class="label">Stále zapnuté</span><b>${base != null ? fN(base*1000, 0) + " W" : "–"}</b></div>
-         <div class="x">najnižší odber (14 dní) · ≈ ${fN(baseY, 0)} kWh${cena != null && baseY != null ? ` · ${fN(baseY*cena, 0)} €` : ""} za rok</div></div>
+         <div class="x">najnižší odber (14 dní) · ≈ ${fN(baseY, 0)} kWh${cena != null && baseY != null ? ` · ${fN(baseY*cena, 0)} €` : ""} za rok</div>
+         ${(() => {   // posledný deň: najnižší 15-min. odber + večer od 20 h (hodinový priemer) → zabudnutý spotrebič
+           const mW = last[2] != null ? last[2]*1000 : null;
+           const ev = hl ? Math.min(...hl.slice(20, 24).map(v => +v || 0))*1000 : null;
+           if(mW == null && ev == null) return "";
+           const b = base != null ? base*1000 : null;
+           const vys = v => v != null && b != null && v - b > 300;   // o 300 W nad základom: umývačka (sušenie ~150 W) nie, radiátor áno
+           const f = (t, v) => `<span class="chip${vys(v) ? " hi" : ""}">${t} <b>${v == null ? "–" : fN(v, 0) + " W"}</b>${vys(v) ? " ▲" : ""}</span>`;
+           return `<div class="chips">${f(isYest ? "včera" : dm(lastD), mW)}${f("večer od 20 h", ev)}</div>`;
+         })()}</div>
        <div class="es"><div class="t"><span class="label">Najvyšší výkon</span><b>${mxR ? fN(mxR[3], 1) + " kW" : "–"}</b></div>
          <div class="x">${mxR ? `${WD2[dD(mxR[0]).getDay()]} ${dm(dD(mxR[0]))} o ${mxR[4]} · 15-min. priemer` : ""}${istKw ? ` · istič ${ist[1]}×${ist[2].replace(".", ",")} A = ${Math.round(mxR ? mxR[3]/istKw*100 : 0)} %` : " · istič nezadaný"}</div>
          ${istKw && mxR ? `<div class="ebar"><i style="width:${Math.min(100, mxR[3]/istKw*100)}%;background:var(--cognac)"></i></div>` : ""}</div>
@@ -3362,7 +3596,7 @@ function renderGas(){
     $("eGasB").innerHTML = `<div class="none"><b>Plyn zatiaľ bez údajov</b>Odpočty sa objavia po nastavení hárku „plyn“.</div>`;
     $("eGasNote").innerHTML = ""; $("eGasHG").innerHTML = ""; return;
   }
-  const ago = Math.floor((now() - ts(lastPt))/864e5);
+  const ago = Math.max(0, Math.floor((now() - ts(lastPt))/864e5));
   $("eGasS").textContent = `odpočet ${dm(dD(lastPt[0]))} · ${ago === 0 ? "dnes" : ago === 1 ? "včera" : `pred ${ago} d`}`;
   $("eGasDue").classList.toggle("on", ago >= 7);
   const cenaM3 = CONFIG.cenaPlyn != null ? CONFIG.cenaPlyn*(CONFIG.plynKwhNaM3 || 10.5) : null;
@@ -3374,9 +3608,9 @@ function renderGas(){
   };
   const lm = main.iv[main.iv.length-1], ld = dom.iv[dom.iv.length-1];
   const sameIv = lm && ld && lm.a.d === ld.a.d && lm.b.d === ld.b.d;
-  $("eGasB").innerHTML = row("Celý dom", main) + row("Naše poschodie", dom, sameIv ? ld.m3/lm.m3 : null) + row("Zvyšok domu", {iv: rest}, sameIv && rest.length ? rest[rest.length-1].m3/lm.m3 : null) +
+  $("eGasB").innerHTML = row("Celý dom", main) + row("Naše poschodie", dom) + row("Zvyšok domu", {iv: rest}) +
     (sameIv ? `<div class="ebar" style="height:10px;margin-top:4px"><i style="width:${ld.m3/lm.m3*100}%;background:var(--cognac)"></i><i style="flex:1;background:var(--tan);opacity:.6"></i></div>
-      <div style="display:flex;justify-content:space-between;font:500 13px Jost,sans-serif;color:var(--tan);margin-top:5px"><span><b style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--cognac);margin-right:6px"></b>naše poschodie ${Math.round(ld.m3/lm.m3*100)} %</span><span>zvyšok domu ${100 - Math.round(ld.m3/lm.m3*100)} %<b style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--tan);opacity:.6;margin-left:6px"></b></span></div>` : "");
+      <div style="display:flex;justify-content:space-between;font:500 13px Jost,sans-serif;color:var(--ink-soft);margin-top:5px"><span><b style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--cognac);margin-right:6px"></b>naše poschodie ${Math.round(ld.m3/lm.m3*100)} %</span><span>zvyšok domu ${100 - Math.round(ld.m3/lm.m3*100)} %<b style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--tan);opacity:.6;margin-left:6px"></b></span></div>` : "");
   // posledné dlhé (ročné) obdobie hlavného plynomera
   const yr = (() => { const r = CONFIG.zateplenie && CONFIG.zateplenie.rok, a = r && main.pts.find(p => p.d === r[0]), b = r && main.pts.find(p => p.d === r[1]);
     if(a && b){ const days = (b.t - a.t)/864e5; return {a, b, days, m3: b.v - a.v, rate: (b.v - a.v)/days}; }
@@ -3399,7 +3633,7 @@ function renderGas(){
       const m3 = p1.v - p0.v, dn = (p1.t - p0.t)/864e5, pc = k => Math.round((1 - m3/(z.zaklad*dd.n + k*dd.s))*100);
       const sg = p => `${p >= 0 ? "−" : "+"}${Math.abs(p)} %`, p1L = pc(z.k), p2J = k2 != null ? pc(k2) : null;
       const lo = p2J != null ? Math.min(p1L, p2J) : p1L, hi = p2J != null ? Math.max(p1L, p2J) : p1L;
-      lines.push(`<b>Po zateplení ${lo === hi || lo < 0 ? sg(hi) : `−${lo} až −${hi} %`}</b> pri rovnakom počasí`);
+      lines.push(`<b>Po zateplení ${lo === hi || lo < 0 ? sg(hi) : `−${lo} až −${hi} %`}</b> <small>pri rovnakom počasí</small>`);
       lines.push(`<small>${p2J != null ? `voči jeseni 2026 ${sg(p2J)} · ` : ""}voči rokom ${z.histOd.slice(2,4)}–${z.prace.slice(2,4)} ${sg(p1L)}</small>`);
       lines.push(`<small>Po ${kd(p0.d)}–${kd(p1.d)}: ${fN(m3/dn, 1)} m³/deň${tTxt(p0.d, p1.d)}${dd.n < 21 ? " · zatiaľ " + dd.n + " d" : ""}</small>`);
     } else lines.push(`<b>Zateplenie od ${kd(z.od)}</b> · <small>${p0 ? "porovnanie čaká na teploty" : "porovnanie po ďalšom odpočte"}</small>`);
@@ -3409,7 +3643,7 @@ function renderGas(){
     if(pre) lines.push(`<small>Pred prácami ${kd(pre.a.d)}–${kd(pre.b.d)}: ${fN(pre.rate, 1)} m³/deň · ${fN(pre.rate*7, 0)} m³/týž.${tTxt(pre.a.d, pre.b.d)}</small>`);
   }
   if(yr) lines.push(`<small>Rok ${yr.a.d.slice(2,4)}/${yr.b.d.slice(2,4)}: ${fN(yr.rate, 1)} m³/deň · ${fN(yr.rate*30.44, 0)} m³/mes. · ${fN(yr.m3, 0)} m³${cenaM3 != null ? ` · ≈ ${fN(yr.m3*cenaM3 + yr.days/30.44*(CONFIG.plynMesacne || 0), 0)} €` : ""}</small>`);
-  $("eGasNote").innerHTML = lines.length ? lines.join("<br>") : "Celoročný prehľad sa doplní z odpočtov SPP.";
+  $("eGasNote").innerHTML = lines.length ? lines.map(l => `<div>${l}</div>`).join("") : "Celoročný prehľad sa doplní z odpočtov SPP.";
 
   // schodový graf m³/deň medzi odpočtami (posledné 3 roky)
   const g = $("eGasHG"), [W, H] = svgBox(g);
@@ -3430,7 +3664,8 @@ function renderGas(){
     if(k2 != null) s += `<line class="ln" style="opacity:.4" x1="${L}" x2="${W}" y1="${Y(k2)}" y2="${Y(k2)}"/>`;
     if(post.length){ const xs = L + pre.length*bw; s += `<line class="axl" x1="${xs}" x2="${xs}" y1="${T-6}" y2="${H-B}" stroke-dasharray="3 3"/>${W - xs > 70 ? `<text class="lbl" x="${xs + 4}" y="${T}">zateplené</text>` : `<text class="lbl" x="${W}" y="${T}" text-anchor="end">zateplené</text>`}`; }
     g.innerHTML = s;
-    $("eGasHS").innerHTML = `<span style="color:var(--tan)">▮</span> pred <span style="color:var(--brass)">▮</span> práce <span style="color:var(--cognac)">▮</span> po`;
+    $("eGasHS").innerHTML = `<span style="color:var(--tan)">▮</span>pred <span style="color:var(--brass)">▮</span>práce <span style="color:var(--cognac)">▮</span>po`;
+    $("eGasHS").style.cssText = "font-size:12px;overflow:visible;flex:none";
     return;
   }
   $("eGasH").querySelector(".label").textContent = "Plyn · m³ za deň";
@@ -3488,7 +3723,7 @@ if(q.get("mon")){ const [y,mo] = q.get("mon").split("-").map(Number); openMonth(
 else if(q.get("page") === "-1") openMonth();
 else if(q.get("page") === "ele"){ loadEle(); goPage(1, "ele"); }
 else if(q.get("page")) goPage(+q.get("page"));
-if(q.get("chime")) setTimeout(chime, 1500);
+if(q.get("chime")) setTimeout(() => q.get("chime")==="hlas" ? window.testHlasenie() : q.get("chime")==="trening" ? window.testHlasenie("trening") : chime(), 1500);
 setInterval(tick, 1000);
 setInterval(loadWeather, 30*60*1000);
 setInterval(renderXmas, 60*1000);
@@ -3502,8 +3737,15 @@ loadEle(); setInterval(() => loadEle(), 2*60*60*1000);   // ⚡ údaje sa menia 
 if(q.get("gallery")) potdGallery();
 /* poistka: po polnoci sa stránka znova načíta (čistý štart každý deň) */
 let lastDay = ymd(now());
-setInterval(()=>{ if(ymd(now())!==lastDay && !playing) location.reload(); }, 60*1000);
+setInterval(()=>{ if(ymd(now())!==lastDay && !playing && !window.hudbaHra) location.reload(); }, 60*1000);
 </script>
 <script src="nalada.js"></script>
+<script src="siet.js"></script>
+<script src="tv.js"></script>
+<script src="doprava.js"></script>
+<script src="vlhkost.js"></script>
+<script src="obloha.js"></script>
+<script src="hlasenie.js"></script>
+<script src="hudba.js"></script>
 </body>
 </html>
