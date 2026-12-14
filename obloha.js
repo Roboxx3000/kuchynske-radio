@@ -149,8 +149,21 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .oBar .sub{font-size:15px;color:#cdb48a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-feature-settings:"tnum" 1}
 .oBar .sub b{color:var(--cream);font-weight:600}
 #oClk{position:static;flex:none;width:auto} #oClk .knob{width:48px;height:48px} #oClk .knob svg{width:33px;height:33px}
-.obl .dial.oRad{grid-row:2 / 4;padding:8px}
+.obl .dial.oRad{grid-row:2 / 4;padding:8px;
+  background:radial-gradient(closest-side at 50% 50%, #0b2a14 0%, #06180b 72%, #020803 100%);
+  box-shadow:0 0 0 2px var(--brass),0 0 0 4px var(--brass-lo),0 0 0 5px rgba(234,209,160,.4),
+    inset 0 0 0 3px #010502,inset 0 0 60px rgba(0,0,0,.85),0 12px 24px rgba(0,0,0,.45)}
+.obl .dial.oRad::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;
+  background:repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, rgba(0,0,0,0) 1px 3px)}
+.obl .dial.oRad::after{z-index:4;background:
+  radial-gradient(closest-side at 50% 50%, rgba(0,0,0,0) 70%, rgba(0,0,0,.45) 100%),
+  linear-gradient(115deg, rgba(190,255,200,.10) 0%, rgba(255,255,255,0) 30%, rgba(255,255,255,0) 72%, rgba(190,255,200,.05) 100%)}
 .oRad svg{width:100%;height:100%;display:block}
+.oRad svg.oLuc{position:absolute;left:8px;top:8px;width:calc(100% - 16px);height:calc(100% - 16px);z-index:2;pointer-events:none;
+  will-change:transform;animation:oLuc 4s linear infinite}
+@keyframes oLuc{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes oBlik{0%{opacity:1}12%{opacity:.95}100%{opacity:.28}}
+.oRad .blip{animation:oBlik 4s linear infinite}
 .oRad text{font-family:Jost,sans-serif;font-feature-settings:"tnum" 1}
 .oList{padding:10px 18px 8px}
 .oList .head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
@@ -220,7 +233,7 @@ function renderObl(){
   if(vek >= 3) sub = `<span style="color:#f08a6a">dáta spred ${vek} min</span>` + (sub ? " · " + sub : "");
   box.innerHTML = `<div class="cabinet obl">
     <div class="oBar"><span class="label">Obloha nad Babkovom</span><span class="sub">${sub}</span><span class="oSp"></span>${clk}</div>
-    <section class="dial oRad"><svg id="oRadar" viewBox="-128 -128 256 256"></svg></section>
+    <section class="dial oRad"><svg id="oRadar" viewBox="-128 -128 256 256"></svg>${OBL_LUC}</section>
     <section class="dial oList" id="oList"></section>
     <section class="dial oIss" id="oIss"></section>
   </div>`;
@@ -234,43 +247,72 @@ function oblKresli(){
   oblRadar(teraz); oblZoznam(teraz); oblIssKarta(teraz);
 }
 
+/* retro zelený radar – lúč je samostatná vrstva (točí ju CSS), takže sekundové prekresľovanie ho nezastaví */
+const OBL_PER = 4000;  // jedna otáčka lúča (ms)
+const OBL_G = "#5dff8a", OBL_G2 = "#2fbf5a", OBL_G3 = "#1d7a3a";
+const OBL_LUC = (() => {
+  const R = 111, N = 36, SP = 70;  // 36 klinov po ~2° = dosvit 70°
+  let w = "";
+  for(let i = 0; i < N; i++){
+    const a1 = -(i + 1) * SP / N, a2 = -i * SP / N;
+    const p = a => [(R * Math.sin(a * Math.PI/180)).toFixed(2), (-R * Math.cos(a * Math.PI/180)).toFixed(2)];
+    const [x1, y1] = p(a1), [x2, y2] = p(a2);
+    w += `<path d="M0 0L${x1} ${y1}A${R} ${R} 0 0 1 ${x2} ${y2}z" fill="${OBL_G}" fill-opacity="${(0.30 * Math.pow(1 - i/N, 1.8)).toFixed(3)}"/>`;
+  }
+  return `<svg class="oLuc" viewBox="-128 -128 256 256">${w}
+    <line x1="0" y1="0" x2="0" y2="-${R}" stroke="${OBL_G}" stroke-width="2.4" stroke-opacity=".25"/>
+    <line x1="0" y1="0" x2="0" y2="-${R}" stroke="#c8ffd6" stroke-width=".8"/></svg>`;
+})();
+
 function oblRadar(teraz){
-  const R = 111, sv = $("oRadar");
-  let h = `<defs><radialGradient id="oBg"><stop offset="0" stop-color="#fbf3df"/><stop offset="1" stop-color="#ecdcb8"/></radialGradient></defs>
-    <circle r="${R + 12}" fill="url(#oBg)" stroke="#a2694a" stroke-width="1.2"/>`;
+  const R = 111, sv = $("oRadar"), ms = Date.now();
+  // lúč zosynchronizovaný s hodinami (rovnaká fáza aj po prekreslení stránky)
+  const luc = document.querySelector(".oRad .oLuc");
+  if(luc && !luc.dataset.s){ luc.style.animationDelay = -(ms % OBL_PER) + "ms"; luc.dataset.s = 1; }
+  let h = `<circle r="${R + 12}" fill="none" stroke="${OBL_G3}" stroke-width="1.4"/>`;
+  // stupnica po obvode každých 10°
+  for(let d = 0; d < 360; d += 10){
+    const a = d * Math.PI/180, r1 = R + (d % 30 ? 8.5 : 6.5), r2 = R + 12;
+    h += `<line x1="${(r1*Math.sin(a)).toFixed(1)}" y1="${(-r1*Math.cos(a)).toFixed(1)}" x2="${(r2*Math.sin(a)).toFixed(1)}" y2="${(-r2*Math.cos(a)).toFixed(1)}" stroke="${OBL_G3}" stroke-width=".6"/>`;
+  }
   [25, 50, 75, 100].forEach(r => {
-    h += `<circle r="${r}" fill="none" stroke="#a2694a" stroke-opacity=".35" stroke-width=".5" ${r % 50 ? 'stroke-dasharray="2 2"' : ""}/>`;
-    h += `<text x="${(r*.707 + 1.5).toFixed(1)}" y="${(-r*.707 - 1.5).toFixed(1)}" font-size="5" fill="#8a7560">${r} km</text>`;
+    h += `<circle r="${r}" fill="none" stroke="${OBL_G2}" stroke-opacity="${r % 50 ? .28 : .5}" stroke-width="${r % 50 ? .45 : .6}" ${r % 50 ? 'stroke-dasharray="1.5 2"' : ""}/>`;
+    h += `<text x="${(r*.707 + 1.5).toFixed(1)}" y="${(-r*.707 - 1.5).toFixed(1)}" font-size="5" fill="${OBL_G2}">${r} km</text>`;
   });
-  h += `<g stroke="#a2694a" stroke-opacity=".3" stroke-width=".4"><line x1="0" y1="-${R}" x2="0" y2="${R}"/><line x1="-${R}" y1="0" x2="${R}" y2="0"/></g>`;
-  [["S",0,-R-5],["J",0,R+9],["V",R+7,2.5],["Z",-R-7,2.5]].forEach(([t, x, y]) =>
-    h += `<text x="${x}" y="${y}" font-size="8" font-weight="700" fill="#8a5632" text-anchor="middle">${t}</text>`);
+  h += `<g stroke="${OBL_G2}" stroke-opacity=".3" stroke-width=".4"><line x1="0" y1="-${R}" x2="0" y2="${R}"/><line x1="-${R}" y1="0" x2="${R}" y2="0"/>
+    <line x1="-${(R*.707).toFixed(1)}" y1="-${(R*.707).toFixed(1)}" x2="${(R*.707).toFixed(1)}" y2="${(R*.707).toFixed(1)}" stroke-opacity=".14"/>
+    <line x1="-${(R*.707).toFixed(1)}" y1="${(R*.707).toFixed(1)}" x2="${(R*.707).toFixed(1)}" y2="-${(R*.707).toFixed(1)}" stroke-opacity=".14"/></g>`;
+  [["S",0,-R-1.5],["J",0,R+5.5],["V",R+3.5,2.5],["Z",-R-3.5,2.5]].forEach(([t, x, y]) =>
+    h += `<text x="${x}" y="${y}" font-size="7.5" font-weight="700" fill="${OBL_G}" text-anchor="middle" stroke="#06180b" stroke-width="2" paint-order="stroke">${t}</text>`);
   OBL_MESTA.forEach(([n, la, lo]) => {
     const [x, y] = oblXY(la, lo); if(Math.hypot(x, y) > R) return;
-    h += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.1" fill="#8a7560"/><text x="${(x + 2.2).toFixed(1)}" y="${(y + 1.8).toFixed(1)}" font-size="4.8" fill="#8a7560">${n}</text>`;
+    h += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r=".9" fill="${OBL_G3}"/><text x="${(x + 2.2).toFixed(1)}" y="${(y + 1.8).toFixed(1)}" font-size="4.6" fill="${OBL_G3}">${n}</text>`;
   });
   // dom
-  h += `<path d="M0-4.500 4.500-.5V4H-4.500V-.5z" fill="#c4452c" stroke="#7a2a1a" stroke-width=".6"/><text x="0" y="10" font-size="5" font-weight="600" fill="#7a2a1a" text-anchor="middle">Babkov</text>`;
+  h += `<path d="M0-4.500 4.500-.5V4H-4.500V-.5z" fill="none" stroke="${OBL_G}" stroke-width=".8"/><text x="0" y="10" font-size="5" font-weight="600" fill="${OBL_G2}" text-anchor="middle">Babkov</text>`;
   const L = oblLietadla().map(l => ({l, p: oblPoz(l, teraz)})).filter(o => Math.hypot(o.p[0], o.p[1]) <= R + 6);
   L.sort((a, b) => Math.hypot(a.p[0], a.p[1]) - Math.hypot(b.p[0], b.p[1]));
   // stopy
   L.forEach(({l, p}) => {
     if(!l.stopa || !l.stopa.length) return;
     const pts = l.stopa.map(s => oblXY(s[0], s[1])).concat([p]).map(q => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" ");
-    h += `<polyline points="${pts}" fill="none" stroke="${oblFarba(l.alt_m)}" stroke-opacity=".45" stroke-width=".8" stroke-dasharray="1.2 1.2"/>`;
+    h += `<polyline points="${pts}" fill="none" stroke="${OBL_G2}" stroke-opacity=".4" stroke-width=".7" stroke-dasharray="1 1.6"/>`;
   });
-  // lietadlá (vzdialenejšie skôr, najbližšie navrch)
-  L.slice().reverse().forEach(({l, p}, i) => {
-    const k = 0.6 + (l.vel || 2) * 0.13, f = oblFarba(l.alt_m);
-    h += `<path d="${OBL_LIET}" transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${l.kurz || 0}) scale(${k.toFixed(2)})" fill="${f}" stroke="#fffaf0" stroke-width=".35"/>`;
+  // ozveny: rozsvietia sa, keď cez ne prejde lúč, potom dohasínajú
+  const blik = p => {
+    const az = (Math.atan2(p[0], -p[1]) * 180/Math.PI + 360) % 360;
+    return `style="animation-delay:-${((ms - az/360*OBL_PER) % OBL_PER + OBL_PER) % OBL_PER | 0}ms"`;
+  };
+  L.slice().reverse().forEach(({l, p}) => {
+    const k = 0.55 + (l.vel || 2) * 0.12;
+    h += `<g class="blip" ${blik(p)} transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})">
+      <circle r="${(4.2*k).toFixed(1)}" fill="${OBL_G}" fill-opacity=".16"/>
+      <path d="${OBL_LIET}" transform="rotate(${l.kurz || 0}) scale(${k.toFixed(2)})" fill="${OBL_G}" stroke="#d9ffe3" stroke-width=".3"/></g>`;
   });
   L.slice(0, 9).forEach(({l, p}) => {
     const t = (l.cs || l.reg || "?") + (l.alt_m != null ? " · " + oblCis(l.alt_m/1000, 1) + " km" : "");
-    h += `<text x="${(p[0] + 6).toFixed(1)}" y="${(p[1] - 3).toFixed(1)}" font-size="5" font-weight="600" fill="#2a1b11" stroke="#fbf3df" stroke-width="1.6" paint-order="stroke">${esc(t)}</text>`;
+    h += `<text class="blip" ${blik(p)} x="${(p[0] + 6).toFixed(1)}" y="${(p[1] - 3).toFixed(1)}" font-size="5" font-weight="600" fill="#b6ffc8" stroke="#04140a" stroke-width="1.8" paint-order="stroke">${esc(t)}</text>`;
   });
-  // legenda výšok
-  h += `<g font-size="4.6" fill="#6b5442">${[["do 3 km","#c4452c"],["3–7 km","#c98626"],["7–10 km","#5f7134"],["nad 10 km","#3d6687"]].map(([t, c], i) =>
-    `<circle cx="${-124}" cy="${108 + i*6.2}" r="1.8" fill="${c}"/><text x="${-120.5}" y="${109.6 + i*6.2}">${t}</text>`).join("")}</g>`;
   sv.innerHTML = h;
 }
 
