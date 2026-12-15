@@ -203,19 +203,25 @@ function vesZem(k, S, Rp, dpr, t){
   x.stroke();
   x.restore();
   // osvit: deň / súmrak / noc po bodoch (normála = a·R + b·U + c·C)
-  const sa = vesDot(S, k.R), sb = vesDot(S, k.U), sc = vesDot(S, k.C), N = D*dpr, rp = Rp*dpr, img = x.getImageData(0, 0, N, N), px = img.data;
+  // Tieň sa kreslí ako samostatná vrstva (bez spätného čítania plátna – getImageData vo WebView tabletu nefungoval)
+  const sa = vesDot(S, k.R), sb = vesDot(S, k.U), sc = vesDot(S, k.C), N = Math.ceil(D*dpr), rp = Rp*dpr;
+  const tc = document.createElement("canvas"); tc.width = tc.height = N;
+  const tx = tc.getContext("2d"), img = tx.createImageData(N, N), px = img.data;
   for(let j = 0; j < N; j++){
     const yy = (N/2 - j - 0.5) / rp;
     for(let i = 0; i < N; i++){
       const xx = (i + 0.5 - N/2) / rp, r2 = xx*xx + yy*yy, p = (j*N + i) * 4;
-      if(r2 > 1){ if(r2 > 1.02) px[p+3] = 0; continue; }
+      if(r2 > 1) continue;
       const zz = Math.sqrt(1 - r2), d = sa*xx + sb*yy + sc*zz;
       const den = d <= -0.1 ? 0 : d >= 0.06 ? 1 : (d + 0.1) / 0.16, sv = 0.09 + 0.91 * den * (0.45 + 0.55*Math.max(0, d)) * (0.78 + 0.22*zz);
-      const sum = d > -0.1 && d < 0.05 ? (1 - Math.abs(d + 0.025) / 0.075) * 0.35 : 0;   // načervenalý súmrak
-      px[p] = Math.min(255, px[p]*sv + 60*sum); px[p+1] = px[p+1]*sv + 18*sum; px[p+2] = px[p+2]*(sv*0.92 + 0.08*(1 - den)*0.6);
+      const sum = d > -0.1 && d < 0.05 ? (1 - Math.abs(d + 0.025) / 0.075) : 0;   // načervenalý súmrak
+      const a = 1 - sv, w = Math.min(1, sum * 0.5);
+      px[p] = 4 + 150*w; px[p+1] = 7 + 50*w; px[p+2] = 22 + 10*w;
+      px[p+3] = 255 * Math.min(1, Math.max(a, w*0.45)) * Math.min(1, (1 - r2) * rp);
     }
   }
-  x.putImageData(img, 0, 0);
+  tx.putImageData(img, 0, 0);
+  x.drawImage(tc, 0, 0, D, D);
   // svetlá miest
   x.save(); x.globalCompositeOperation = "lighter";
   VES_MESTA.forEach(([la, lo, n]) => {
