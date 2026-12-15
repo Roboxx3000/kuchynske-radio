@@ -2,7 +2,7 @@
    ✈ OBLOHA – lietadlá v okolí Babkova (~110 km) + prelety ISS.
    Dáta: domáci server každú minútu (2 vzorky) uloží obloha.js (JSONP window.oblohaData, ~/strazca/obloha_zber.py):
      lietadlá z otvorenej siete ADS-B (adsb.lol), typ/trasa z hexdb.io; ISS počítaná lokálne (SGP4) z TLE.
-   Hlavná obrazovka: tlačidlo s lietadielkom v rade tlačidiel (pred kvapkou Vlhkosti).
+   Otvára sa z obrazovky Vesmír (vesmir.js) tlačidlom s lietadielkom; na hlavnej je od v23 glóbus.
    Obrazovka „Obloha“ (#p10): vľavo radar (polohy sa medzi vzorkami dopočítavajú podľa rýchlosti a kurzu),
      vpravo ISS: glóbus (nad čím práve letí, noc, dráha) + najbližší viditeľný prelet s kresbou dráhy po oblohe.
    Pilulka „ISS“ (namiesto odpočtu do Vianoc): 20 min pred viditeľným preletom a počas neho; priorita Vetraj > ISS > odpad.
@@ -197,11 +197,7 @@ const OBL_SVG_CLK = `<svg viewBox="0 0 56 56">
   <line x1="28" y1="28" x2="28" y2="16.5" stroke="#2a1b11" stroke-width="3" stroke-linecap="round"/><line x1="28" y1="28" x2="36.5" y2="32.5" stroke="#2a1b11" stroke-width="3" stroke-linecap="round"/><circle cx="28" cy="28" r="2.6" fill="#c4452c"/>
 </svg>`;
 
-/* lietadielko ide pred kvapku Vlhkosti (dióda Dopravy ostáva posledná) */
-{
-  const pred = $("vlhBtn") || $("dopBtn");
-  (pred || $("sw")).insertAdjacentHTML(pred ? "beforebegin" : "beforeend", `<button id="oblBtn" class="rbtn" aria-label="Obloha – lietadlá a ISS"><div class="knob">${OBL_SVG_BTN}</div></button>`);
-}
+/* tlačidlo na hlavnej obrazovke je od v23 glóbus Vesmíru (vesmir.js); lietadlá sa otvárajú odtiaľ */
 $("pages").insertAdjacentHTML("beforeend", `<div class="page" id="p10"></div>`);
 
 /* farba lietadla podľa výšky: nízko teplá, vysoko studená */
@@ -471,7 +467,6 @@ goPage = function(i, which){
     if(which === "obl"){ renderObl(); loadObl(); backAt = Date.now() + OBL_BACK_MIN*60000; }
   }
 };
-$("oblBtn").addEventListener("click", e => { e.stopPropagation(); goPage(1, "obl"); });
 $("xmas").addEventListener("click", e => { if($("xmas").classList.contains("p-iss")){ e.stopPropagation(); goPage(1, "obl"); } });
 $("p10").addEventListener("click", () => goPage(0));
 loadObl();
